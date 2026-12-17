@@ -1,0 +1,65 @@
+system,n,caught,catch_rate
+griffin_lim,17,1,0.059
+Index-TTS-2.0,19,10,0.526
+Spark-TTS-0.5B,24,19,0.792
+VoxCPM-0.5B,24,21,0.875
+Llasa-1B-Multilingual,14,13,0.929
+Higgs-Audio-V2,17,16,0.941
+Llasa-8B,17,16,0.941
+OpenVoiceV2,22,21,0.955
+OuteTTS,28,27,0.964
+Index-TTS-1.5,23,23,1.0
+FireRedTTS-2.0,22,22,1.0
+Indri-TTS-0.1,22,22,1.0
+Kitten-TTS-Nano-0.1,23,23,1.0
+FishTTS,24,24,1.0
+Edge-TTS,20,20,1.0
+Cartesia.ai (Sonic-3),18,18,1.0
+Kitten-TTS-Nano-0.2,17,17,1.0
+Kyutai-TTS,23,23,1.0
+Mars5,13,13,1.0
+Marvis-TTS,15,15,1.0
+MegaTTS3,11,11,1.0
+MeloTTS,20,20,1.0
+MatchaTTS,18,18,1.0
+Maya1 TTS,20,20,1.0
+Microsoft VibeVoice 1.5B,19,19,1.0
+Metavoice-1B,20,20,1.0
+Microsoft VibeVoice Large,12,12,1.0
+MiniCPM-o-2.6,27,27,1.0
+Nari Dia2,18,18,1.0
+Kani-TTS-370M,22,22,1.0
+DeepGram,23,23,1.0
+Chatterbox,27,27,1.0
+Openaudio-S1-Mini,20,20,1.0
+NeuTTS-Air,20,20,1.0
+Nari Dia-1.6B,27,27,1.0
+"Resemble.ai (April 12th, 2025)",20,20,1.0
+Ringg Squirrel TTS v1.0,20,20,1.0
+SoulX-Podcast,23,23,1.0
+Step-Audio-EditX,16,16,1.0
+Qwen2.5-Omni,20,20,1.0
+Supertonic,17,17,1.0
+Veena,16,16,1.0
+VoxCPM-1.5,21,21,1.0
+Voxtream,20,20,1.0
+WhisperSpeech,16,16,1.0
+ZipVoice,26,26,1.0
+e2-tts,19,19,1.0
+RVC,21,21,1.0
+f5-tts,19,19,1.0
+facebook_mms-tts-eng,17,17,1.0
+kokoro,20,20,1.0
+microsoft_speecht5_tts,21,21,1.0
+minimax_speech-02-turbo,22,22,1.0
+minimax_speech-2.6-hd,24,24,1.0
+optispeech,16,16,1.0
+orpheus-tts-0.1-finetune,22,22,1.0
+parler_tts_large_v1,18,18,1.0
+parler_tts_mini_v0.1,22,22,1.0
+parler_tts_mini_v1,18,18,1.0
+sesame_csm,21,21,1.0
+suno_bark,25,25,1.0
+suno_bark-small,13,13,1.0
+vixTTS,18,18,1.0
+zonosTTS-v0.1,23,23,1.0

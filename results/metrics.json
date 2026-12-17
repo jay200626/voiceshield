@@ -1,0 +1,40 @@
+{
+  "all": [
+    {
+      "model": "LogisticRegression",
+      "accuracy": 0.9687,
+      "precision": 0.9747,
+      "recall": 0.9641,
+      "f1": 0.9694,
+      "roc_auc": 0.9939,
+      "train_seconds": 3.0
+    },
+    {
+      "model": "RandomForest",
+      "accuracy": 0.9719,
+      "precision": 0.9825,
+      "recall": 0.9625,
+      "f1": 0.9724,
+      "roc_auc": 0.9943,
+      "train_seconds": 57.9
+    },
+    {
+      "model": "HistGradientBoosting",
+      "accuracy": 0.984,
+      "precision": 0.9984,
+      "recall": 0.9703,
+      "f1": 0.9842,
+      "roc_auc": 0.9967,
+      "train_seconds": 39.8
+    }
+  ],
+  "best": {
+    "model": "HistGradientBoosting",
+    "accuracy": 0.984,
+    "precision": 0.9984,
+    "recall": 0.9703,
+    "f1": 0.9842,
+    "roc_auc": 0.9967,
+    "train_seconds": 39.8
+  }
+}

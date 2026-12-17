@@ -89,9 +89,47 @@ black-box end-to-end net.
 
 ## 📈 Results
 
-<!-- RESULTS_START -->
-_To be filled after training._
-<!-- RESULTS_END -->
+**English test set** (2,494 held-out clips, stratified 80/20, seed=42):
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | 96.9% | 97.5% | 96.4% | 0.969 | 0.994 |
+| Random Forest (300 trees) | 97.2% | 98.3% | 96.3% | 0.972 | 0.994 |
+| **HistGradientBoosting** ⭐ | **98.4%** | **99.8%** | **97.0%** | **0.984** | **0.997** |
+
+*Training: 9,976 clips · 943 features · CPU-only, ~100 s total.*
+
+![Confusion matrix](results/confusion_matrix.png)
+![ROC curve](results/roc_curve.png)
+
+**Per-TTS catch rate** (hardest generators on the English test set):
+
+| TTS system | Catch rate |
+|---|---|
+| griffin_lim *(classical, non-neural)* | 5.9% |
+| Index-TTS-2.0 | 52.6% |
+| Spark-TTS-0.5B | 79.2% |
+| VoxCPM-0.5B | 87.5% |
+| … 59 other systems | ≥ 92.9% |
+
+> **Insight:** modern *neural* vocoders are caught ~95%+ of the time, but
+> `griffin_lim` — a classical signal-processing synthesiser — mostly slips
+> through. The model has learned *neural-vocoder artefacts*, not "synthetic
+> in general". A great reminder that detectors must be re-evaluated as TTS
+> technology changes.
+
+**Cross-lingual generalisation** (train EN → test DE, 2,820 unseen German clips):
+
+| Metric | English test | German test (OOD) |
+|---|---|---|
+| Accuracy | 98.4% | 88.1% |
+| F1 | 0.984 | 0.893 |
+| ROC-AUC | 0.997 | 0.934 |
+
+The 10-point drop is expected: different language, different speakers,
+different recording conditions — yet recall stays high (93.3%), meaning
+fake German voices are still caught; most OOD errors are real voices
+falsely flagged.
 
 ## 📊 Dataset
 
