@@ -1,6 +1,5 @@
-# Data & artifacts (large — regenerate with scripts)
+# Data (large — regenerate with scripts)
 data/
-models/*.joblib
 __pycache__/
 *.pyc
 .venv/
