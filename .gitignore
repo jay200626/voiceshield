@@ -1,0 +1,11 @@
+# Data & artifacts (large — regenerate with scripts)
+data/
+models/*.joblib
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Keep result images/metrics tracked, ignore temp
+file_list.json
+.DS_Store
