@@ -1,11 +1,13 @@
-librosa>=0.11.0
+gradio==5.49.0
+librosa==0.11.0
 soundfile>=0.12.1
-numpy>=1.26
+numpy>=1.26,<2.3
 scipy>=1.13
-scikit-learn>=1.6
+# Pinned: saved joblib model fails to unpickle on newer scikit-learn
+# (ModuleNotFoundError: No module named '_loss' on 1.10). 1.6.1 verified working.
+scikit-learn==1.6.1
 pandas>=2.2
 pyarrow>=16.0
 matplotlib>=3.9
 joblib>=1.4
 huggingface_hub>=0.30
-gradio>=5.0
