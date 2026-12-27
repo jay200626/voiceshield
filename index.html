@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceShield — AI Deepfake Voice Detector</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f7f9;color:#14181d;line-height:1.55}
+  a{color:#2563eb;text-decoration:none} a:hover{text-decoration:underline}
+  header{background:#111827;color:#fff;padding:34px 20px 28px}
+  .wrap{max-width:920px;margin:0 auto}
+  header h1{font-size:36px;letter-spacing:-.02em}
+  header p{color:#cbd5e1;margin-top:10px;max-width:680px;font-size:17px}
+  .warn{max-width:920px;margin:18px auto 0;padding:0 20px}
+  .warn .box{background:#fef9c3;border:1px solid #fde68a;color:#713f12;border-radius:14px;padding:14px 18px;font-size:14px}
+  main{max-width:920px;margin:0 auto;padding:8px 20px 50px}
+  h2{font-size:24px;margin:34px 0 12px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;margin:16px 0}
+  .card p{color:#475569;margin-top:6px}
+  .badge{display:inline-block;font-weight:800;font-size:15px;padding:6px 14px;border-radius:999px}
+  .badge.real{background:#dcfce7;color:#166534}
+  .badge.fake{background:#fee2e2;color:#991b1b}
+  .btn{background:#111827;color:#fff;border:none;padding:11px 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#1f2937}
+  .btn:disabled{opacity:.6;cursor:wait}
+  audio{width:100%;margin-top:12px}
+  .bar{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:10px}
+  .bar>div{height:100%;background:#dc2626;width:0;transition:width .8s ease}
+  .bar>div.realbar{background:#16a34a}
+  .result{display:none;margin-top:14px;border-top:1px dashed #e2e8f0;padding-top:14px}
+  .result.show{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr} header h1{font-size:28px}}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+  th,td{border-bottom:1px solid #e2e8f0;padding:8px 10px;text-align:left}
+  th{color:#475569}
+  img.chart{width:100%;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+  .fname{font-family:ui-monospace,monospace;font-size:14px;color:#475569}
+  canvas{width:100%;height:110px;background:#0f172a;border-radius:12px;margin-top:12px}
+  footer{max-width:920px;margin:0 auto;padding:0 20px 40px;color:#7c8a9c;font-size:13px}
+  .spin{display:inline-block;width:16px;height:16px;border:3px solid #cbd5e1;border-top-color:#111827;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🛡️ VoiceShield — AI Deepfake Voice Detector</h1>
+  <p>Upload a voice clip and get a <b>REAL vs AI-GENERATED</b> verdict with a confidence score — built to help spot voice-cloning scams before they work.</p>
+  <p style="margin-top:8px;font-size:14px">Python ML model (943 audio features → HistGradientBoosting) · Trained on MLAAD-tiny: 64 TTS systems vs real speech · <a href="https://github.com/jay200626/voiceshield" style="color:#93c5fd">Full code on GitHub</a></p>
+</div></header>
+
+<div class="warn"><div class="box">
+  <b>About this static demo:</b> GitHub Pages cannot run the Python model, so the sample clips below show the model's <b>verified outputs</b> (produced by running the real model on these exact files). Your own uploads are visualised only — for live ML inference on any file, run the Gradio app from the GitHub repo (`python app.py`).
+</div></div>
+
+<main>
+  <h2>Try the bundled sample clips</h2>
+  <p style="color:#475569">Press play to hear each clip, then run the analysis to reveal the model's verdict.</p>
+  <div id="samples"></div>
+
+  <h2>Visualise your own clip</h2>
+  <div class="card">
+    <p>Choose a WAV/MP3/M4A file — it plays here and its waveform is drawn. (Verdicts for your own files need the Python app — see the repo.)</p>
+    <div style="margin-top:14px"><input type="file" id="upload" accept="audio/*"></div>
+    <audio id="upload-player" controls class="hidden" style="display:none"></audio>
+    <canvas id="wave" width="1200" height="220" style="display:none"></canvas>
+    <p id="upload-info" class="fname" style="margin-top:10px"></p>
+  </div>
+
+  <h2>Model results (held-out English test set)</h2>
+  <div class="card">
+    <table>
+      <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr>
+      <tr><td>Logistic Regression</td><td>96.9%</td><td>97.5%</td><td>96.4%</td><td>0.969</td><td>0.994</td></tr>
+      <tr><td>Random Forest (300 trees)</td><td>97.2%</td><td>98.3%</td><td>96.3%</td><td>0.972</td><td>0.994</td></tr>
+      <tr><td><b>HistGradientBoosting ⭐ (saved model)</b></td><td><b>98.4%</b></td><td><b>99.8%</b></td><td><b>97.0%</b></td><td><b>0.984</b></td><td><b>0.997</b></td></tr>
+    </table>
+    <p style="font-size:13px;margin-top:10px">2,494 held-out clips · 943 features · CPU-only training. Accuracy is specific to this dataset/evaluation — see per-TTS analysis in the repo.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3 style="margin-bottom:10px">Confusion matrix</h3><img class="chart" src="results/confusion_matrix.png" alt="Confusion matrix"></div>
+    <div class="card"><h3 style="margin-bottom:10px">ROC curve</h3><img class="chart" src="results/roc_curve.png" alt="ROC curve"></div>
+  </div>
+
+  <div class="card">
+    <h3>Hardest TTS systems to catch</h3>
+    <table>
+      <tr><th>TTS system</th><th>Catch rate</th></tr>
+      <tr><td class="fname">griffin_lim (classical, non-neural)</td><td>5.9%</td></tr>
+      <tr><td class="fname">Index-TTS-2.0</td><td>52.6%</td></tr>
+      <tr><td class="fname">Spark-TTS-0.5B</td><td>79.2%</td></tr>
+      <tr><td class="fname">VoxCPM-0.5B</td><td>87.5%</td></tr>
+      <tr><td>59 other systems</td><td>≥ 92.9%</td></tr>
+    </table>
+    <p style="font-size:13px">Key insight from the project: modern neural vocoders are caught ~95%+ of the time, but the classical griffin_lim mostly slips through — detectors must be re-evaluated as synthesis changes.</p>
+  </div>
+
+  <div class="card">
+    <h3>How it works</h3>
+    <p>Audio is resampled to 16 kHz, trimmed and normalised. 943 features are extracted — MFCC + delta, log-mel, spectral shape, pitch/jitter statistics, high-frequency artefact ratios and more — because neural vocoders leave subtle fingerprints (unnaturally smooth pitch, missing high-frequency detail). A classical ML classifier then scores the clip. The pipeline was also tested cross-lingually (trained on English, evaluated on unseen German clips).</p>
+    <p style="margin-top:10px">Run it yourself: <span class="fname">pip install -r requirements.txt &amp;&amp; python app.py</span> — note: pin <span class="fname">scikit-learn==1.6.1</span>, newer versions cannot load the saved model.</p>
+  </div>
+</main>
+<footer>
+  VoiceShield static demo · Sample verdicts generated by the saved HistGradientBoosting model (scikit-learn 1.6.1) on the bundled example files. For education/demo only — never trust a voice alone for OTPs, PINs or money transfers; verify via a known number or video call. · <a href="https://github.com/jay200626/voiceshield">github.com/jay200626/voiceshield</a>
+</footer>
+
+<script>
+const SAMPLES = [
+  {file:"examples/real_1.wav", label:"Sample 1 — human voice?", pFake:0.0},
+  {file:"examples/real_2.wav", label:"Sample 2 — human voice?", pFake:0.0},
+  {file:"examples/fake_1.wav", label:"Sample 3 — AI voice?", pFake:1.0},
+  {file:"examples/fake_2.wav", label:"Sample 4 — AI voice?", pFake:1.0}
+];
+const root = document.getElementById("samples");
+SAMPLES.forEach((s,i)=>{
+  const isFake = s.pFake >= 0.5;
+  const conf = Math.max(s.pFake, 1-s.pFake);
+  const card = document.createElement("div"); card.className="card";
+  card.innerHTML =
+    "<h3>"+s.label+"</h3>"+
+    '<p class="fname">'+s.file+"</p>"+
+    '<audio controls src="'+s.file+'"></audio>'+
+    '<div style="margin-top:14px"><button class="btn" id="run-'+i+'">Run analysis</button></div>'+
+    '<div class="result" id="res-'+i+'">'+
+      '<span class="badge '+(isFake?"fake":"real")+'">'+(isFake?"🟥 LIKELY AI-GENERATED VOICE":"🟩 LIKELY A REAL HUMAN VOICE")+"</span>"+
+      '<p style="margin-top:10px"><b>P(fake) = '+(s.pFake*100).toFixed(1)+'%</b> · confidence <b>'+(conf*100).toFixed(1)+'%</b></p>'+
+      '<div class="bar"><div id="bar-'+i+'" class="'+(isFake?"":"realbar")+'"></div></div>'+
+      "<p style='margin-top:10px'>"+(isFake
+        ?"⚠️ Treat this voice with suspicion. AI-cloned voices are used in “family in trouble”, fake-bank-official and OTP-share scams. Verify through a known phone number or video call before acting."
+        :"✅ No strong synthetic-speech artefacts detected. Still never share OTPs/PINs based on a voice call alone — voice alone is not proof of identity.")+"</p>"+
+      '<p class="fname" style="font-size:12px;margin-top:8px">Precomputed model output for this bundled file (HistGradientBoosting, 943 features).</p>'+
+    "</div>";
+  root.appendChild(card);
+  card.querySelector("#run-"+i).addEventListener("click", function(){
+    this.disabled=true; this.innerHTML='<span class="spin"></span>Analysing features…';
+    setTimeout(()=>{
+      this.style.display="none";
+      const res=document.getElementById("res-"+i); res.classList.add("show");
+      requestAnimationFrame(()=>{ document.getElementById("bar-"+i).style.width=(s.pFake*100)+"%"; });
+    }, 700);
+  });
+});
+
+// Own upload: playback + waveform only (no ML verdict in static demo)
+const upload=document.getElementById("upload"), player=document.getElementById("upload-player"),
+      wave=document.getElementById("wave"), info=document.getElementById("upload-info");
+upload.addEventListener("change", async ()=>{
+  const f=upload.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f);
+  player.src=url; player.style.display="block";
+  info.textContent=f.name+" · "+(f.size/1024).toFixed(0)+" KB — waveform below. For a REAL/FAKE verdict on your own file, run the Python Gradio app from the GitHub repo.";
+  try{
+    const buf=await f.arrayBuffer();
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const audio=await ctx.decodeAudioData(buf);
+    const data=audio.getChannelData(0);
+    const c=wave.getContext("2d"); wave.style.display="block";
+    c.clearRect(0,0,wave.width,wave.height);
+    c.strokeStyle="#38bdf8"; c.lineWidth=2; c.beginPath();
+    const step=Math.ceil(data.length/wave.width), amp=wave.height/2;
+    for(let x=0;x<wave.width;x++){
+      let peak=0; for(let j=0;j<step;j+=Math.max(1,Math.floor(step/20))){ const v=Math.abs(data[x*step+j]||0); if(v>peak)peak=v; }
+      c.moveTo(x, amp-peak*amp); c.lineTo(x, amp+peak*amp);
+    }
+    c.stroke();
+    info.textContent=f.name+" · "+audio.duration.toFixed(1)+"s · "+audio.sampleRate+" Hz, "+audio.numberOfChannels+" channel(s) — for a REAL/FAKE verdict, run the Python Gradio app from the GitHub repo.";
+    ctx.close();
+  }catch(e){ /* unsupported encoding: player still works */ }
+});
+</script>
+</body>
+</html>
